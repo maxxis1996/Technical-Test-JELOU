@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: Customers API
+  version: 1.0.0
+  description: Customer management microservice.
+
+servers:
+  - url: http://localhost:3001
+
+components:
+
+  securitySchemes:
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+    ServiceToken:
+      type: apiKey
+      in: header
+      name: Authorization
+
+  schemas:
+
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+
+paths:
+
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service running
+
+  /auth/login:
+    post:
+      summary: Login to obtain JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: JWT token returned
+
+  /customers:
+    post:
+      summary: Create customer
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Customer created
+
+    get:
+      summary: Search customers
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: List customers
+
+  /customers/{id}:
+    get:
+      summary: Get customer
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer
+
+    put:
+      summary: Update customer
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Updated
+
+    delete:
+      summary: Delete customer
+      security:
+        - BearerAuth: []
+      responses:
+        "204":
+          description: Deleted
+
+  /internal/customers/{id}:
+    get:
+      summary: Internal customer validation
+      security:
+        - ServiceToken: []
+      responses:
+        "200":
+          description: Customer for internal services

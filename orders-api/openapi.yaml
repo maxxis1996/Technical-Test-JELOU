@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.0.0
+  description: Orders and product catalog microservice.
+
+servers:
+  - url: http://localhost:3002
+
+components:
+
+  securitySchemes:
+
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+    ServiceToken:
+      type: apiKey
+      in: header
+      name: Authorization
+
+paths:
+
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+
+  /products:
+    post:
+      summary: Create product
+      security:
+        - BearerAuth: []
+
+    get:
+      summary: Search products
+      security:
+        - BearerAuth: []
+
+  /products/{id}:
+    get:
+      summary: Get product
+      security:
+        - BearerAuth: []
+
+    patch:
+      summary: Update product
+      security:
+        - BearerAuth: []
+
+  /orders:
+    post:
+      summary: Create order
+      security:
+        - BearerAuth: []
+
+    get:
+      summary: Search orders
+      security:
+        - BearerAuth: []
+
+  /orders/{id}:
+    get:
+      summary: Get order
+      security:
+        - BearerAuth: []
+
+  /orders/{id}/confirm:
+    post:
+      summary: Confirm order
+      security:
+        - BearerAuth: []
+
+  /orders/{id}/cancel:
+    post:
+      summary: Cancel order
+      security:
+        - BearerAuth: []
+
+  /internal/orders:
+    post:
+      summary: Internal create order
+      security:
+        - ServiceToken: []
+
+  /internal/orders/{id}/confirm:
+    post:
+      summary: Internal confirm order
+      security:
+        - ServiceToken: []

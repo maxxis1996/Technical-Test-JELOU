@@ -1,0 +1,987 @@
+{
+  "info": {
+    "_postman_id": "e50154af-1f56-48ab-911f-9fd28dd134f7",
+    "name": "Technical Test APIs",
+    "description": "Colección completa para Customers API, Orders API y Lambda Orchestrator con URLs parametrizadas correctamente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "2439316"
+  },
+  "item": [
+    {
+      "name": "00 - Quick validation URLs",
+      "item": [
+        {
+          "name": "Customers health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customers_base_url}}/health",
+              "host": [
+                "{{customers_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Orders health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orders_base_url}}/health",
+              "host": [
+                "{{orders_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Customers internal validation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{service_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{customers_base_url}}/internal/customers/{{customer_id}}",
+              "host": [
+                "{{customers_base_url}}"
+              ],
+              "path": [
+                "internal",
+                "customers",
+                "{{customer_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Orchestrator endpoint validation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"qty\": 1\n    }\n  ],\n  \"idempotency_key\": \"orch-validate-001\",\n  \"correlation_id\": \"req-validate-001\"\n}"
+            },
+            "url": {
+              "raw": "{{orchestrator_base_url}}/{{orchestrator_stage}}/orchestrator/create-and-confirm-order",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "{{orchestrator_stage}}",
+                "orchestrator",
+                "create-and-confirm-order"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Customers API",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "POST /auth/login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "  const json = pm.response.json();",
+                      "  if (json.data && json.data.access_token) {",
+                      "    pm.collectionVariables.set('customers_jwt', json.data.access_token);",
+                      "  }",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{customers_base_url}}/auth/login",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "item": [
+            {
+              "name": "GET /health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customers_base_url}}/health",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Customers secured",
+          "item": [
+            {
+              "name": "POST /customers",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const json = pm.response.json();",
+                      "  if (json.data && json.data.id) {",
+                      "    pm.collectionVariables.set('customer_id', json.data.id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customers_jwt}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"ACME Corp\",\n  \"email\": \"ops@acme.com\",\n  \"phone\": \"0991111111\"\n}"
+                },
+                "url": {
+                  "raw": "{{customers_base_url}}/customers",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "customers"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /customers/:id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customers_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{customers_base_url}}/customers/{{customer_id}}",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "customers",
+                    "{{customer_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /customers?search=&limit=",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customers_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{customers_base_url}}/customers?search=acme&limit=10",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "customers"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "acme"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /customers/:id",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customers_jwt}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"ACME Corp Updated\",\n  \"phone\": \"0999999999\"\n}"
+                },
+                "url": {
+                  "raw": "{{customers_base_url}}/customers/{{customer_id}}",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "customers",
+                    "{{customer_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /customers/:id",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customers_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{customers_base_url}}/customers/{{customer_id}}",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "customers",
+                    "{{customer_id}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Internal",
+          "item": [
+            {
+              "name": "GET /internal/customers/:id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{service_token}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{customers_base_url}}/internal/customers/{{customer_id}}",
+                  "host": [
+                    "{{customers_base_url}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "customers",
+                    "{{customer_id}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders API",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "POST /auth/login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "  const json = pm.response.json();",
+                      "  if (json.data && json.data.access_token) {",
+                      "    pm.collectionVariables.set('orders_jwt', json.data.access_token);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{orders_base_url}}/auth/login",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "item": [
+            {
+              "name": "GET /health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{orders_base_url}}/health",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Products secured",
+          "item": [
+            {
+              "name": "POST /products",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const json = pm.response.json();",
+                      "  if (json.data && json.data.id) {",
+                      "    pm.collectionVariables.set('product_id', json.data.id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sku\": \"SKU-100\",\n  \"name\": \"Monitor Gamer\",\n  \"price_cents\": 129900,\n  \"stock\": 15\n}"
+                },
+                "url": {
+                  "raw": "{{orders_base_url}}/products",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /products/:id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/products/{{product_id}}",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{product_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /products?search=&limit=",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/products?search=monitor&limit=10",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "monitor"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "PATCH /products/:id",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price_cents\": 139900,\n  \"stock\": 20\n}"
+                },
+                "url": {
+                  "raw": "{{orders_base_url}}/products/{{product_id}}",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "products",
+                    "{{product_id}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Orders secured",
+          "item": [
+            {
+              "name": "POST /orders",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const json = pm.response.json();",
+                      "  if (json.data && json.data.id) {",
+                      "    pm.collectionVariables.set('order_id', json.data.id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"qty\": 2\n    },\n    {\n      \"product_id\": 2,\n      \"qty\": 1\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{orders_base_url}}/orders",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /orders/:id",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/orders/{{order_id}}",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_id}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "GET /orders?status=&limit=",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/orders?status=CREATED&limit=10",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "CREATED"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /orders/:id/confirm",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  },
+                  {
+                    "key": "X-Idempotency-Key",
+                    "value": "{{idempotency_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/orders/{{order_id}}/confirm",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_id}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /orders/:id/cancel",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{orders_jwt}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/orders/{{order_id}}/cancel",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "orders",
+                    "{{order_id}}",
+                    "cancel"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /internal/orders",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{service_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"qty\": 1\n    }\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{orders_base_url}}/internal/orders",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "orders"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "POST /internal/orders/:id/confirm",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{service_token}}"
+                  },
+                  {
+                    "key": "X-Idempotency-Key",
+                    "value": "{{idempotency_key}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{orders_base_url}}/internal/orders/{{order_id}}/confirm",
+                  "host": [
+                    "{{orders_base_url}}"
+                  ],
+                  "path": [
+                    "internal",
+                    "orders",
+                    "{{order_id}}",
+                    "confirm"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lambda Orchestrator",
+      "item": [
+        {
+          "name": "POST /orchestrator/create-and-confirm-order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"qty\": 1\n    },\n    {\n      \"product_id\": 2,\n      \"qty\": 1\n    }\n  ],\n  \"idempotency_key\": \"orch-125\",\n  \"correlation_id\": \"req-001\"\n}"
+            },
+            "url": {
+              "raw": "{{orchestrator_base_url}}/{{orchestrator_stage}}/orchestrator/create-and-confirm-order",
+              "host": [
+                "{{orchestrator_base_url}}"
+              ],
+              "path": [
+                "{{orchestrator_stage}}",
+                "orchestrator",
+                "create-and-confirm-order"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "AWS",
+      "item": [
+        {
+          "name": "GET /health Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customers_base_url_AWS}}/health",
+              "host": [
+                "{{customers_base_url_AWS}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /health Orders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orders_base_url_AWS}}/health",
+              "host": [
+                "{{orders_base_url_AWS}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /orchestrator/create-and-confirm-order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 1,\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"qty\": 1\n    },\n    {\n      \"product_id\": 2,\n      \"qty\": 1\n    }\n  ],\n  \"idempotency_key\": \"orch-126\",\n  \"correlation_id\": \"req-002\"\n}"
+            },
+            "url": {
+              "raw": "{{orchestrator_base_url_AWS}}",
+              "host": [
+                "{{orchestrator_base_url_AWS}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "customers_base_url",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "orders_base_url",
+      "value": "http://localhost:3002"
+    },
+    {
+      "key": "orchestrator_base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "orchestrator_stage",
+      "value": "dev"
+    },
+    {
+      "key": "service_token",
+      "value": "my-service-token"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin123"
+    },
+    {
+      "key": "customers_jwt",
+      "value": ""
+    },
+    {
+      "key": "orders_jwt",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "1"
+    },
+    {
+      "key": "product_id",
+      "value": "1"
+    },
+    {
+      "key": "order_id",
+      "value": "1"
+    },
+    {
+      "key": "idempotency_key",
+      "value": "abc-123"
+    },
+    {
+      "key": "orchestrator_idempotency_key",
+      "value": "orch-123"
+    },
+    {
+      "key": "customers_base_url_AWS",
+      "value": "https://vjtq3jk7dc.execute-api.us-east-1.amazonaws.com",
+      "type": "string"
+    },
+    {
+      "key": "orders_base_url_AWS",
+      "value": "https://alzcjybcnh.execute-api.us-east-1.amazonaws.com",
+      "type": "string"
+    },
+    {
+      "key": "orchestrator_base_url_AWS",
+      "value": "https://6ed0in00o8.execute-api.us-east-1.amazonaws.com/prod/orchestrator/create-and-confirm-order",
+      "type": "string"
+    }
+  ]
+}
